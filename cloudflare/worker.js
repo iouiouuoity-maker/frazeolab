@@ -1,4 +1,4 @@
-const model = '@cf/meta/llama-3.1-8b-instruct';
+const model = '@cf/meta/llama-3.1-8b-instruct-fast';
 const encoder = new TextEncoder();
 const phraseFields = ['title','meaning','category','kk','example','body','situation','comparison','mistake','source','image','document','video'];
 const taskFields = ['phrase_id','station','title','question','options','answer_key','explanation','points','level'];
