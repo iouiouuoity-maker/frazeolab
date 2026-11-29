@@ -124,7 +124,7 @@ export default {
           if(typeof output?.response!=='string'||!output.response.trim()) fail(503,'Модель не вернула ответ.');
           return respond({answer:output.response});
         } catch(error) {
-          if(error instanceof HttpError) throw error;
+          if(!(error instanceof HttpError)) console.error('Workers AI inference failed:', String(error?.message||error).slice(0,500)); if(error instanceof HttpError) throw error;
           if(/429|quota|limit|neurons/i.test(String(error))) fail(429,'Достигнут лимит Workers AI.');
           fail(503,'Модель временно недоступна. Повторите запрос.');
         } finally { clearTimeout(timer); }
