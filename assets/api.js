@@ -1,5 +1,5 @@
 // Paste the deployed URL of this project's Worker once, without a trailing slash.
-export const AI_API_URL = '';
+export const AI_API_URL = 'https://frazeolab-api.gggulimmmm.workers.dev';
 const key='frazeo-session';
 export function session() {
   try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
