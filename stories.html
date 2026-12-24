@@ -352,3 +352,28 @@
   </script>
 </body>
 </html>
+
+<style>
+.story-toggle,.story-random{display:inline-flex;align-items:center;gap:.55rem;border:1px solid #d9c7f1;border-radius:999px;padding:.7rem 1rem;color:#58388d;background:linear-gradient(135deg,#f4ecff,#e8dcff);font:inherit;font-weight:800;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.story-toggle:hover,.story-random:hover{transform:translateY(-2px);box-shadow:0 8px 18px #6b4c941c;background:linear-gradient(135deg,#eee1ff,#dbc9fb)}.story-toggle:focus-visible,.story-random:focus-visible{outline:3px solid #8f6bd0;outline-offset:3px}.story-body{margin-top:1rem;padding-top:.5rem;border-top:1px dashed #e3d8f2}.story-body[hidden]{display:none}.stories-list article{transition:transform .2s ease,box-shadow .2s ease}.stories-list article.is-open{background:linear-gradient(135deg,#fff,#fbf8ff);box-shadow:0 18px 38px #56377d1a}.stories-list article::after{content:"✨";position:absolute;right:1.25rem;top:1.1rem;display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:1rem;background:#f0e7ff;font-size:1.35rem;transform:rotate(5deg)}.stories-list article:nth-child(4n+1)::after{content:"🌙";background:#eee7ff}.stories-list article:nth-child(4n+2)::after{content:"💫";background:#ffe9f1}.stories-list article:nth-child(4n+3)::after{content:"📖";background:#fff0d9}.stories-list article:nth-child(4n)::after{content:"🌈";background:#e6f6f1}.stories-list article h2{padding-right:3.5rem}.story-open-count{margin:.35rem .7rem .8rem;color:#6a5b7b;font-size:.84rem;font-weight:700}.story-random{width:100%;justify-content:center;margin:.25rem 0 .55rem}.stories-list article p{font-size:clamp(1.02rem,1.2vw,1.1rem);line-height:1.85}@media(max-width:580px){.stories-list article::after{width:2.25rem;height:2.25rem;right:.85rem;top:.85rem;font-size:1.05rem}.stories-list article h2{padding-right:2.4rem}.story-toggle,.story-random{min-height:44px}}@media(prefers-reduced-motion:reduce){.story-toggle,.story-random,.stories-list article{transition:none}}
+</style>
+<script>
+(() => {
+  const cards=[...document.querySelectorAll('.stories-list article')];
+  const opened=new Set();
+  const status=document.createElement('p'); status.className='story-open-count'; status.setAttribute('aria-live','polite');
+  const toc=document.querySelector('.stories-toc'); toc.before(status);
+  const update=()=>status.textContent='Открыто историй: '+opened.size+' из '+cards.length;
+  cards.forEach((card,i)=>{
+    const title=card.querySelector('h2'); const body=document.createElement('div'); body.className='story-body'; body.id='story-body-'+(i+1); body.hidden=true;
+    let node=title.nextSibling; while(node){const next=node.nextSibling;body.append(node);node=next;}
+    const button=document.createElement('button'); button.type='button'; button.className='story-toggle'; button.textContent='Читать историю'; button.setAttribute('aria-expanded','false'); button.setAttribute('aria-controls',body.id);
+    title.after(button,body);
+    button.addEventListener('click',()=>{const show=body.hidden;body.hidden=!show;button.setAttribute('aria-expanded',String(show));button.textContent=show?'Свернуть историю':'Читать историю';card.classList.toggle('is-open',show);if(show)opened.add(card);update();});
+  });
+  update();
+  const random=document.createElement('button'); random.type='button'; random.className='story-random'; random.textContent='🎲 Случайная история';
+  toc.before(random);
+  random.addEventListener('click',()=>{const visible=cards.filter(card=>!card.hidden);if(!visible.length)return;const card=visible[Math.floor(Math.random()*visible.length)];const button=card.querySelector('.story-toggle');if(button.getAttribute('aria-expanded')!=='true')button.click();card.scrollIntoView({behavior:'smooth',block:'center'});history.replaceState(null,'','#'+card.querySelector('h2').id);});
+  window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);const card=cards.find(item=>item.querySelector('h2').id===id);if(card){const button=card.querySelector('.story-toggle');if(button.getAttribute('aria-expanded')!=='true')button.click();}});
+})();
+</script>
